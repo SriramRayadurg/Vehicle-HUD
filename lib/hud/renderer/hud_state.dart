@@ -87,6 +87,8 @@ class HudRenderState {
     this.nextPoi,
     this.tunnelMode = false,
     this.roadLabel = '',
+    this.latitude,
+    this.longitude,
   });
 
   final double speedKmh;
@@ -113,6 +115,11 @@ class HudRenderState {
   /// Street name / highway number / both — set by routing (Batch 3).
   final String roadLabel;
 
+  /// Patch Batch 1 — fused/dead-reckoned position for the MapLibre strip.
+  /// Null (e.g. pre-first-fix) => the painted Eco strip renders instead.
+  final double? latitude;
+  final double? longitude;
+
   double displaySpeed() {
     switch (speedUnit) {
       case SpeedUnit.kmh:
@@ -120,5 +127,43 @@ class HudRenderState {
       case SpeedUnit.mph:
         return speedKmh / 1.609344;
     }
+  }
+
+  /// Patch Batch 2 — additive copy helper used by the routing layer to apply
+  /// adapter-sourced speed limits without touching any other field.
+  HudRenderState copyWith({
+    double? speedKmh,
+    SpeedUnit? speedUnit,
+    double? speedLimitKmh,
+    bool? overspeed,
+    NextTurn? nextTurn,
+    List<HazardAlert>? hazards,
+    AvgSpeedZone? avgZone,
+    double? headingDeg,
+    double? elevationMeters,
+    double? gradePercent,
+    PoiChip? nextPoi,
+    bool? tunnelMode,
+    String? roadLabel,
+    double? latitude,
+    double? longitude,
+  }) {
+    return HudRenderState(
+      speedKmh: speedKmh ?? this.speedKmh,
+      speedUnit: speedUnit ?? this.speedUnit,
+      speedLimitKmh: speedLimitKmh ?? this.speedLimitKmh,
+      overspeed: overspeed ?? this.overspeed,
+      nextTurn: nextTurn ?? this.nextTurn,
+      hazards: hazards ?? this.hazards,
+      avgZone: avgZone ?? this.avgZone,
+      headingDeg: headingDeg ?? this.headingDeg,
+      elevationMeters: elevationMeters ?? this.elevationMeters,
+      gradePercent: gradePercent ?? this.gradePercent,
+      nextPoi: nextPoi ?? this.nextPoi,
+      tunnelMode: tunnelMode ?? this.tunnelMode,
+      roadLabel: roadLabel ?? this.roadLabel,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
   }
 }

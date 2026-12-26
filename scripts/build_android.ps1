@@ -6,16 +6,26 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
+# Flutter/Gradle write benign notes to stderr (e.g. "deprecated API" notes);
+# under $ErrorActionPreference='Stop' PowerShell turns that into a terminating
+# NativeCommandError. Run native steps with EAP suspended and gate on
+# $LASTEXITCODE instead.
+function Invoke-Native([scriptblock]$Step) {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { & $Step | Out-Host } finally { $ErrorActionPreference = $prev }
+}
+
 Write-Host '==> flutter pub get'
-flutter pub get
+Invoke-Native { flutter pub get }
 if ($LASTEXITCODE -ne 0) { throw 'pub get failed' }
 
 Write-Host '==> flutter build apk --release'
-flutter build apk --release
+Invoke-Native { flutter build apk --release }
 if ($LASTEXITCODE -ne 0) { throw 'apk build failed' }
 
 Write-Host '==> flutter build appbundle --release'
-flutter build appbundle --release
+Invoke-Native { flutter build appbundle --release }
 if ($LASTEXITCODE -ne 0) { throw 'appbundle build failed' }
 
 # Copy/move Gradle outputs into the PROJECT ROOT (never nested):

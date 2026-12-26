@@ -2,29 +2,72 @@
 
 Ultra-low-battery (**< 8%/hour** app-attributed drain) cross-platform
 Windshield Head-Up Display for long-distance highway and intercity trips.
-**Android 10+ (API 29+) · iOS 15+** · Flutter, zero third-party runtime
-dependencies.
+**Android 10+ (API 29+) · iOS 15+** · Flutter, one pinned runtime dependency
+(MapLibre) for the offline map strip — everything else is pure Dart over thin
+platform channels.
 
 ![Showcase: theme + density + hazards + guard](docs/images/theme_sport.svg)
+
+[![Watch the full Windshield HUD workflow](docs/showcase.gif)](docs/showcase.mp4)
+
+## How to Use the App
+
+1. **Launch.** Cold start is pure `#000000` (no white flash at night) — a dark
+   wordmark for ~1 s, then the **Destination Picker**. Nothing is fetched and
+   no map loads until you confirm a destination.
+2. **Pick a destination.** The header carries the connectivity pill
+   (**AUTO / OFFLINE / ONLINE**, default **Auto**). While the vehicle is
+   moving (≥ 2 km/h) free-text search and the keyboard are **locked** behind an
+   amber "STOP TO ENTER DESTINATION" banner — but the zero-key quick paths stay
+   available at any speed: **Recents**, **Favorites**, **Tap-on-Map**,
+   pasted `lat, lon`, and saved **GPX/JSON** routes. Online autocomplete
+   (Photon/Nominatim, debounced 300 ms) is optional and off by default; no API
+   keys anywhere. A shared `geo:` intent / deep link jumps straight to the
+   preview. Or press **FREE DRIVE (NO ROUTE)** and skip routing entirely.
+3. **Loading.** Only now does the app load the corridor, once: route, map
+   coverage, maxspeeds, hazards and POIs. The progress card shows the active
+   mode — **Offline Pack**, **Online Corridor (one-shot)** or **Eco Strip**.
+4. **Preview & confirm.** A flat 2D card shows the route line on the local
+   PMTiles pack when one covers the region, otherwise the painted **Eco
+   summary** on pure black. Distance (km↔mi per your unit matrix), duration,
+   ETA (12h/24h clock), routing-provider label, mode badge and pack-coverage
+   status. Press **START HUD** to lock the route, initialize the trip computer
+   and launch the HUD/Mirror view.
+5. **Drive.** Swipe anywhere for blind brightness, double-tap for Touch Lock,
+   pull the settings sheet (PACKS / ROUTE / GUARD …) at standstill. Tunnel
+   dead-reckoning and the Long-Haul Guard overlay engage automatically.
+
+**Connectivity modes.** **Auto** (default) uses the offline pack when one
+covers the corridor, else a single online fetch, else the Eco strip.
+**Offline Only** never touches the radio — with no pack it shows an actionable
+"install a pack or switch mode" card instead of failing silently. **Online**
+forces exactly one fetch at confirm time; nothing is re-fetched per fix.
+
+![Destination picker: day, night and the pre-drive lock banner](docs/images/dest_picker.svg)
+
+![Route preview: loading state, Eco fallback card and actionable failure](docs/images/dest_preview.svg)
 
 ## Feature overview
 
 | Area | What you get |
 |---|---|
+| Destination-first startup | `#000000` splash → Destination Picker → one-shot corridor load → Route Preview & Confirm → HUD; `geo:` share handoff; corridor loads **only after** destination confirm |
+| Connectivity modes | Auto / Offline Only / Online state machine; offline pack vs online corridor vs Eco strip; zero per-fix network while driving |
 | Dynamic FPS policy | 1–5 FPS stationary · 15–20 cruise · 30 locked standard · 60 burst-on-turn (charging + Nominal/Fair only) · immediate ecoLock guard (unplugged < 30% or thermal Serious/Critical) · 4 s hysteresis, never flickers |
 | Adaptive GNSS | 0.5–1 Hz cruise, 2–5 Hz maneuvers, suspend > 2 min parked, > 50 m fixes rejected, distance-filtered |
 | Battery budget | Per-subsystem allocation totalling < 8%/hr, verified on-device (see below) |
 | Speed | Live GPS speed (km/h or mph), EMA + jump-gated smoothing, optional OBD-II hook |
 | Speed limits | Badge with configurable overspeed tolerance, corridor average-speed zone tracker |
 | Turn-by-turn | Arm/countdown/execute state machine, arrow + side cue + distance |
-| Map | Compact offline vector strip (no raster/3D/shaders) + Eco vector strip fallback |
+| Map | Compact **offline vector map** (MapLibre + local PMTiles, strictly flat 2D — no raster tiles, no 3D/extrusions, no shadows/blurs) with painted Eco vector-strip fallback when no pack covers the region |
+| Routing | Pluggable OSM routing adapters: **offline replay default** (zero keys, zero network), optional self-hosted **Valhalla / GraphHopper** URLs, inert commercial stub; `maxspeed` + highway class parsed defensively (missing data hides the badge, never guessed) |
 | Hazards | Speed bumps, potholes, roadblocks, construction, sharp curves, toll plazas, cameras — geohash index, speed-scaled lead times, pluggable feed adapters |
 | Themes | Sport / Classic / Runway / Street × Day / Night / Mirror (pure `#000000` OLED), amber & red night-vision monochrome, colorblind-safe amber-cyan & blue-orange palettes, adjustable font weight, `#000000` cold start |
 | Optics | Corner-drag mount calibration, X/Y offset, Touch Lock, mirror / 180° flip, blind vertical-swipe brightness, anti-ghosting tracking/stroke tokens for laminated glass, burn-in pixel shift |
 | Safety audio | Distinct earcons + optional TTS; ducking (never pausing) music on Android & iOS; fatigue/break reminder (default 2 h) |
 | Tunnel mode | Dedicated dead-reckoning UI on GNSS loss (compass/DR/OBD wheel speed), hysteresis entry/exit |
 | Trip utilities | In-memory trip computer (odometer, moving/stopped, avg, ETA), next highway POI chip, elevation/grade/compass tape, crash-safe resume |
-| Settings matrix | FPS preference, km↔mi, m↔ft, km/h↔mph, 12h/24h, street/highway/both labels, RTL-safe names, Wi-Fi-only offline pack manager |
+| Settings matrix | FPS preference, km↔mi, m↔ft, km/h↔mph, 12h/24h, street/highway/both labels, RTL-safe names, routing-provider selector, Wi-Fi-only offline pack manager with one-tap sha256 VERIFY |
 | Long-Haul Guard | Telemetry overlay: %/hr estimate vs 8% SLA, active FPS + mode, charging, thermal + early solar-overheat banner, GPS Hz, trip readout |
 
 ## Architecture
@@ -62,6 +105,71 @@ flowchart TB
 Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (stack decision,
 bridge specs, provider/license caveats).
 
+## Offline vector maps & routing (Patch Batches 1–2)
+
+### Maps: MapLibre + PMTiles, zero raster bloat, zero mandatory keys
+
+The Full-density HUD swaps the painted Eco vector strip for a **MapLibre**
+panel fed exclusively by **local PMTiles v3 archives** — single-file vector
+tile packs read over byte-range I/O. No raster tiles, no tile server, no API
+key, **no network or disk write per fix**; the reader (`lib/core/maps/`) is
+pure Dart and only supports the `gzip`/`none` tile compressions these tools
+emit. The panel is **strictly flat 2D**: tilt 0, all gestures off, no
+extrusions/hillshade/sky/symbol layers, and Night/Mirror/Night-Vision styles
+keep the exact `#000000` OLED background of the painted HUD.
+
+* **Packs** are user-installed over Wi-Fi via Settings → PACKS (size, region
+  bounds, last-updated, one-tap sha256 VERIFY / DELETE). With no pack covering
+  the current position, the Eco painted strip renders unchanged.
+* **Build your own extract** from live OSM: `scripts/pmtiles/README.md` +
+  `make_pmtiles.sh` (osmium bbox cut → Planetiler/tippecanoe → `pmtiles
+  convert`). No `.pmtiles` binaries are committed.
+* Map styles mirror the HUD optics: day high-contrast, pure-black night,
+  monochrome amber/red night-vision ramps, colorblind amber-cyan pair; OSM
+  attribution is always carried in-app.
+
+### Routing: pluggable adapters, offline by default
+
+`lib/core/routing/routing_adapter.dart` defines one contract
+(`speedLimitAt` / `roadClassAt` / batched `refreshCorridor`) with four
+implementations:
+
+| Provider | Network | Keys | Notes |
+|---|---|---|---|
+| **Offline replay (default)** | none | none | Corridor index from the replay route / prefetched pack data |
+| Valhalla | optional URL | none | Self-hosted OSM server; `costing=auto` route probe |
+| GraphHopper | optional URL | none | Self-hosted OSM server; `profile=car` |
+| Commercial | never (inert stub) | negotiated key required | HERE/TomTom-class; stays inert until licensed |
+
+Online adapters obey radio discipline: refresh only when the position moved
+≥ 500 m **and** ≥ 30 s since the last refresh (never per-fix), failures keep
+the previous corridor, and any missing `maxspeed`/highway field degrades to
+"no data" — the speed-limit badge hides instead of guessing. The selector
+lives in Settings → ROUTE; an empty URL silently falls back to the zero-key
+offline default.
+
+## Attribution & licensing
+
+* **Map data © OpenStreetMap contributors** — ODbL. Derived packs and any
+  shared extracts must keep attribution; the HUD shows it in-app (MapLibre
+  attribution control) and here.
+* **MapLibre** (Flutter plugin + Native): BSD-3-Clause; the pinned `maplibre_gl
+  0.20.0` resolves `pmtiles://` natively on Android/iOS.
+* **PMTiles format**: open specification (protomaps); archives are plain files
+  you generate yourself.
+* **Speed limits / POIs**: open OSM coverage is patchy outside the EU/US; the
+  UI degrades to "no data" and per-region enable flags gate camera-type data
+  (see `docs/ARCHITECTURE.md` §7).
+* **No mandatory API keys anywhere**: every vendor path is optional and the
+  app is fully functional offline.
+* **Geocoding (optional, off by default)**: Photon (Komoot, OSM-derived) and
+  Nominatim (OSM Foundation) are URL-only providers you may point at your own
+  instance. Public Nominatim endpoints carry a usage policy (≤ 1 req/s, proper
+  User-Agent) — the picker debounces queries to 300 ms, sends at most one
+  request per pause, and never queries while the vehicle moves. With no URL
+  configured the app degrades to zero-key `lat, lon` parsing, favorites,
+  recents and map-tap.
+
 ## Dynamic FPS state table
 
 | Mode | Trigger | FPS | Notes |
@@ -94,6 +202,23 @@ Energy Log + MetricKit): [`docs/BATTERY_VERIFICATION.md`](docs/BATTERY_VERIFICAT
 All mockups are committed SVGs in `docs/images/` (no broken links). Each one
 is a production-accurate still of the HUD renderer (`HudPainter`), not a
 marketing render.
+
+### Destination-first screens
+
+![Destination picker: day, night and the pre-drive lock banner](docs/images/dest_picker.svg)
+
+The post-splash **Destination Picker** in three states: **day** (Sport tokens,
+AUTO pill, live search), **night** (pure `#000000`, OFFLINE pill, favorites
+tab) and the **pre-drive lock** (amber banner, dimmed search at ≥ 2 km/h while
+quick paths stay live).
+
+![Route preview: loading state, Eco fallback card and actionable failure](docs/images/dest_preview.svg)
+
+The **Route Preview & Confirm** pipeline: the one-shot **loading** state with
+its mode badge, the **Eco summary** fallback card (casing + fill polyline on
+pure black, distance/duration/ETA/provider/mode/pack rows, single START HUD),
+and the actionable **failure** card (RETRY / BACK) shown when Offline Only has
+no covering pack.
 
 ### Sport theme — all optical modes
 
@@ -274,8 +399,10 @@ git lfs track "WindshieldHUD-release.*" "docs/showcase.*"
 ```bash
 flutter create . --platforms=android,ios --org com.example.windshieldhud
 flutter pub get
-flutter test        # 12 suites / 87 tests: FPS policy, GNSS, fusion, routing,
-                    # calibration, guard, trip, settings, replay harness
+flutter test        # 16 suites / 145 tests: FPS policy, GNSS, fusion, routing,
+                    # calibration, guard, trip, settings, replay harness,
+                    # PMTiles map + routing adapters, connectivity state machine,
+                    # geocoding, saved routes, picker/preview flow
 flutter run         # demo drives the scripted highway replay route
 ```
 

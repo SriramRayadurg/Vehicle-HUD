@@ -264,6 +264,8 @@ class ReplayHarness {
       nextPoi: const PoiChip(label: 'FUEL', distanceMeters: 4200),
       tunnelMode: p.tunnel,
       roadLabel: p.tunnel ? '' : 'A9 · EXIT 21',
+      latitude: p.lat,
+      longitude: p.lon,
     );
     return (inputs: inputs, state: state);
   }

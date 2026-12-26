@@ -9,15 +9,21 @@ environment:
   sdk: ">=3.3.0 <4.0.0"
   flutter: ">=3.19.0"
 
-# BATCH 1 STACK DECISION: zero third-party runtime dependencies on purpose.
+# BATCH 1 STACK DECISION: near-zero third-party runtime dependencies.
 # Every candidate dependency is weighed in docs/ARCHITECTURE.md ("Dependency
 # Budget"). Location, thermal state, frame-rate caps and deep links go through
-# thin platform channels (lib/platform/) instead of heavyweight plugins, which
-# keeps the release binary small, removes per-fix plugin overhead and avoids
-# license/quotas until a map/speed-limit provider is chosen (Batch 3).
+# thin platform channels (lib/platform/) instead of heavyweight plugins.
+# The single runtime dependency added since is maplibre_gl (Patch Batch 1,
+# pinned below) for the offline PMTiles map strip; everything else (PMTiles
+# reader, routing adapters, guards) stays pure Dart.
 dependencies:
   flutter:
     sdk: flutter
+  # Patch Batch 1 — offline vector map (MapLibre + PMTiles). Pinned to 0.20.0:
+  # the last release compatible with Flutter 3.24 (newer versions call
+  # Color.toARGB32, absent pre-3.27). Native MapLibre resolves pmtiles:// on
+  # Android/iOS itself; the reader in lib/core/maps/ stays pure-Dart.
+  maplibre_gl: 0.20.0
 
 dev_dependencies:
   flutter_test:

@@ -3,11 +3,14 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/fps/frame_pacer.dart';
+import '../../core/maps/hud_map_style.dart';
+import '../../core/maps/pmtiles_pack.dart';
 import '../../platform/hud_bridge.dart';
 import '../guard/long_haul_guard.dart';
 import '../themes/hud_tokens.dart';
 import 'calibration.dart';
 import 'frame_throttler.dart';
+import 'hud_map_panel.dart';
 import 'hud_painter.dart';
 import 'hud_state.dart';
 
@@ -36,6 +39,9 @@ class HudView extends StatefulWidget {
     required this.onCalibrationChanged,
     required this.onDensityChanged,
     required this.onBrightnessChanged,
+    this.mapRegistry,
+    this.mapPack,
+    this.mapVariant = HudMapStyleVariant.dayHighContrast,
   });
 
   final FramePacer pacer;
@@ -47,6 +53,12 @@ class HudView extends StatefulWidget {
   final ValueChanged<MountCalibration> onCalibrationChanged;
   final ValueChanged<LayoutDensity> onDensityChanged;
   final ValueChanged<double?> onBrightnessChanged;
+
+  /// Patch Batch 1 — optional offline map inputs. Null registry/pack => the
+  /// painted Eco vector strip renders exactly as before (zero behavior change).
+  final PmtilesPackRegistry? mapRegistry;
+  final PmtilesPackInfo? mapPack;
+  final HudMapStyleVariant mapVariant;
 
   @override
   State<HudView> createState() => _HudViewState();
@@ -186,42 +198,69 @@ class _HudViewState extends State<HudView>
       onPanUpdate: _onPanUpdate,
       onPanEnd: _onPanEnd,
       onDoubleTap: _onDoubleTap,
-      child: Stack(
-        children: <Widget>[
-          RepaintBoundary(
-            child: CustomPaint(
-              painter: HudPainter(
-                tokens: widget.tokens,
-                state: widget.state,
-                calibration: widget.calibration,
-                burnIn: _burnIn,
-                density: widget.density,
-                now: DateTime.now(),
-                brightnessIndicator: _liveBrightness,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final Size size = constraints.biggest;
+          final Rect hud = widget.calibration.hudRect(size);
+          final bool showMap =
+              hudMapShouldRender(
+                fullDensity: widget.density == LayoutDensity.full,
+                pack: widget.mapPack,
+                latitude: widget.state.latitude,
+                ecoLockActive: widget.guard?.mode == HudFrameMode.ecoLock,
+              ) &&
+              widget.mapRegistry != null;
+          return Stack(
+            children: <Widget>[
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: HudPainter(
+                    tokens: widget.tokens,
+                    state: widget.state,
+                    calibration: widget.calibration,
+                    burnIn: _burnIn,
+                    density: widget.density,
+                    now: DateTime.now(),
+                    brightnessIndicator: _liveBrightness,
+                    drawVectorStrip: !showMap,
+                  ),
+                  size: Size.infinite,
+                ),
               ),
-              size: Size.infinite,
-            ),
-          ),
-          if (widget.density == LayoutDensity.full && widget.guard != null)
-            GuardOverlayPanel(guard: widget.guard!),
-          if (widget.guard != null && widget.guard!.banner != GuardBannerLevel.none)
-            OverheatBanner(level: widget.guard!.banner),
-          if (!widget.calibration.touchLock)
-            Positioned(
-              right: 8,
-              bottom: 8,
-              child: _DensityChip(
-                density: widget.density,
-                onTap: _cycleDensity,
-              ),
-            ),
-          if (widget.calibration.touchLock)
-            const Positioned(
-              left: 8,
-              bottom: 8,
-              child: Icon(Icons.lock_outline, color: Color(0xFF616161), size: 18),
-            ),
-        ],
+              if (showMap)
+                Positioned.fromRect(
+                  rect: HudPainter.vectorStripRect(hud),
+                  child: HudMapPanel(
+                    pack: widget.mapPack!,
+                    registry: widget.mapRegistry!,
+                    variant: widget.mapVariant,
+                    latitude: widget.state.latitude!,
+                    longitude: widget.state.longitude ?? 0,
+                    bearingDeg: widget.state.headingDeg,
+                  ),
+                ),
+              if (widget.density == LayoutDensity.full && widget.guard != null)
+                GuardOverlayPanel(guard: widget.guard!),
+              if (widget.guard != null && widget.guard!.banner != GuardBannerLevel.none)
+                OverheatBanner(level: widget.guard!.banner),
+              if (!widget.calibration.touchLock)
+                Positioned(
+                  right: 8,
+                  bottom: 8,
+                  child: _DensityChip(
+                    density: widget.density,
+                    onTap: _cycleDensity,
+                  ),
+                ),
+              if (widget.calibration.touchLock)
+                const Positioned(
+                  left: 8,
+                  bottom: 8,
+                  child: Icon(Icons.lock_outline, color: Color(0xFF616161), size: 18),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

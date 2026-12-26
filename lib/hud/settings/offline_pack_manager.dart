@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/maps/pmtiles_reader.dart';
+
 /// ---------------------------------------------------------------------------
 /// Batch 3 — Wi-Fi-only Offline Region/Pack Manager (spec: radio discipline).
 ///
@@ -20,6 +22,9 @@ class OfflinePack {
     required this.sizeBytes,
     required this.updatedAt,
     this.installed = true,
+    this.bounds,
+    this.checksumSha256,
+    this.path,
   });
 
   final String id;
@@ -31,6 +36,22 @@ class OfflinePack {
   /// false => available for download but not yet on device.
   final bool installed;
 
+  /// Patch Batch 1 — PMTiles packs carry their region bounds + install-time
+  /// sha256 so the manager UI can show coverage and offer one-tap VERIFY.
+  final PmtilesBounds? bounds;
+  final String? checksumSha256;
+
+  /// Local file path of an installed `.pmtiles` pack (null for non-file
+  /// stores); used by the VERIFY action.
+  final String? path;
+
+  String get boundsLabel {
+    final PmtilesBounds? b = bounds;
+    if (b == null) return '';
+    return ' · ${b.southLat.toStringAsFixed(2)}–${b.northLat.toStringAsFixed(2)}N '
+        '${b.westLon.toStringAsFixed(2)}–${b.eastLon.toStringAsFixed(2)}E';
+  }
+
   OfflinePack copyWith({bool? installed, DateTime? updatedAt}) => OfflinePack(
         id: id,
         name: name,
@@ -38,6 +59,9 @@ class OfflinePack {
         sizeBytes: sizeBytes,
         updatedAt: updatedAt ?? this.updatedAt,
         installed: installed ?? this.installed,
+        bounds: bounds,
+        checksumSha256: checksumSha256,
+        path: path,
       );
 
   String get sizeLabel {
@@ -89,10 +113,19 @@ class OfflinePackManager {
 
 /// Pack manager screen (opened from Settings; Wi-Fi-only note included).
 class PackManagerView extends StatelessWidget {
-  const PackManagerView({super.key, required this.manager, this.onDeleted});
+  const PackManagerView({
+    super.key,
+    required this.manager,
+    this.onDeleted,
+    this.verify,
+  });
 
   final OfflinePackManager manager;
   final VoidCallback? onDeleted;
+
+  /// Patch Batch 1 — one-shot integrity check (sha256 over the local
+  /// `.pmtiles` file). Null hides the VERIFY action (non-PMtiles packs).
+  final Future<bool> Function(OfflinePack pack)? verify;
 
   @override
   Widget build(BuildContext context) {
@@ -142,31 +175,20 @@ class PackManagerView extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(
-                      '${p.kind.name} · ${p.sizeLabel} · '
+                      '${p.kind.name} · ${p.sizeLabel}'
+                      '${p.boundsLabel} · '
                       '${p.installed ? _date(p.updatedAt) : 'not downloaded'}',
                       style: const TextStyle(color: Color(0xFF757575), fontSize: 11),
                     ),
-                    trailing: p.installed
-                        ? IconButton(
-                            icon: const Icon(Icons.delete_outline,
-                                color: Color(0xFFEF5350), size: 20,),
-                            tooltip: 'Delete pack',
-                            onPressed: () {
-                              manager.delete(p.id);
-                              onDeleted?.call();
-                            },
-                          )
-                        : TextButton(
-                            onPressed: () => manager.download(p),
-                            child: const Text(
-                              'GET',
-                              style: TextStyle(
-                                color: Color(0xFF4FC3F7),
-                                fontSize: 12,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
+                    trailing: _PackActions(
+                      pack: p,
+                      verify: verify,
+                      onDownload: () => manager.download(p),
+                      onDelete: () {
+                        manager.delete(p.id);
+                        onDeleted?.call();
+                      },
+                    ),
                   );
                 },
               ),
@@ -193,5 +215,86 @@ class PackManagerView extends StatelessWidget {
       return '${(b / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB';
     }
     return '${(b / (1024 * 1024)).toStringAsFixed(0)} MB';
+  }
+}
+
+/// Row actions: GET (not installed) / VERIFY + DELETE (installed). VERIFY is
+/// a one-shot sha256 over the local file; the result shows for the session.
+class _PackActions extends StatefulWidget {
+  const _PackActions({
+    required this.pack,
+    required this.onDelete,
+    this.verify,
+    this.onDownload,
+  });
+
+  final OfflinePack pack;
+  final VoidCallback onDelete;
+  final Future<bool> Function(OfflinePack pack)? verify;
+  final Future<void> Function()? onDownload;
+
+  @override
+  State<_PackActions> createState() => _PackActionsState();
+}
+
+class _PackActionsState extends State<_PackActions> {
+  bool _busy = false;
+  bool? _verified;
+
+  Future<void> _runVerify() async {
+    setState(() => _busy = true);
+    final bool ok = await widget.verify!(widget.pack);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _verified = ok;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final OfflinePack p = widget.pack;
+    if (!p.installed) {
+      return TextButton(
+        onPressed: widget.onDownload,
+        child: const Text(
+          'GET',
+          style: TextStyle(
+            color: Color(0xFF4FC3F7),
+            fontSize: 12,
+            letterSpacing: 1.2,
+          ),
+        ),
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (widget.verify != null && p.checksumSha256 != null)
+          IconButton(
+            icon: Icon(
+              _verified == null
+                  ? Icons.verified_outlined
+                  : _verified!
+                      ? Icons.verified
+                      : Icons.gpp_bad_outlined,
+              color: _verified == null
+                  ? const Color(0xFF4FC3F7)
+                  : _verified!
+                      ? const Color(0xFF66BB6A)
+                      : const Color(0xFFEF5350),
+              size: 20,
+            ),
+            tooltip: _busy ? 'Verifying…' : 'Verify integrity (sha256)',
+            onPressed: _busy ? null : _runVerify,
+          ),
+        IconButton(
+          icon: const Icon(Icons.delete_outline,
+              color: Color(0xFFEF5350), size: 20,),
+          tooltip: 'Delete pack',
+          onPressed: widget.onDelete,
+        ),
+      ],
+    );
   }
 }

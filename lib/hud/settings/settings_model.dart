@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import '../../core/fps/frame_pacer.dart';
+import '../../core/geocoding/geocoding_provider.dart';
+import '../../core/routing/connectivity_mode.dart';
+import '../../core/routing/routing_adapter.dart';
 import '../renderer/hud_state.dart';
 import '../themes/hud_tokens.dart';
 
@@ -42,6 +45,14 @@ class HudSettings {
     this.ttsEnabled = true,
     this.earconsEnabled = true,
     this.mountTransform = MountTransform.direct,
+    this.routingProvider = RoutingProviderId.offlineReplay,
+    this.valhallaUrl = '',
+    this.graphhopperUrl = '',
+    this.commercialKey = '',
+    this.connectivityMode = ConnectivityMode.auto,
+    this.geocodingProvider = GeocodingProviderId.offlineCoordinate,
+    this.photonUrl = '',
+    this.nominatimUrl = '',
   });
 
   final UserFpsPreference fpsPreference;
@@ -67,6 +78,23 @@ class HudSettings {
   final bool earconsEnabled;
   final MountTransform mountTransform;
 
+  /// Patch Batch 2 — routing provider matrix. Default `offlineReplay`
+  /// (zero network/keys); URL-based OSM servers optional; commercial inert
+  /// without a key.
+  final RoutingProviderId routingProvider;
+  final String valhallaUrl;
+  final String graphhopperUrl;
+  final String commercialKey;
+
+  /// Dest-First Batch 1 — connectivity state machine input (Auto default).
+  final ConnectivityMode connectivityMode;
+
+  /// Dest-First Batch 2 — geocoding provider (offline coordinate default;
+  /// Photon/Nominatim optional, URL-only, zero keys).
+  final GeocodingProviderId geocodingProvider;
+  final String photonUrl;
+  final String nominatimUrl;
+
   HudSettings copyWith({
     UserFpsPreference? fpsPreference,
     UnitDistance? distanceUnit,
@@ -85,6 +113,14 @@ class HudSettings {
     bool? ttsEnabled,
     bool? earconsEnabled,
     MountTransform? mountTransform,
+    RoutingProviderId? routingProvider,
+    String? valhallaUrl,
+    String? graphhopperUrl,
+    String? commercialKey,
+    ConnectivityMode? connectivityMode,
+    GeocodingProviderId? geocodingProvider,
+    String? photonUrl,
+    String? nominatimUrl,
   }) {
     return HudSettings(
       fpsPreference: fpsPreference ?? this.fpsPreference,
@@ -104,6 +140,14 @@ class HudSettings {
       ttsEnabled: ttsEnabled ?? this.ttsEnabled,
       earconsEnabled: earconsEnabled ?? this.earconsEnabled,
       mountTransform: mountTransform ?? this.mountTransform,
+      routingProvider: routingProvider ?? this.routingProvider,
+      valhallaUrl: valhallaUrl ?? this.valhallaUrl,
+      graphhopperUrl: graphhopperUrl ?? this.graphhopperUrl,
+      commercialKey: commercialKey ?? this.commercialKey,
+      connectivityMode: connectivityMode ?? this.connectivityMode,
+      geocodingProvider: geocodingProvider ?? this.geocodingProvider,
+      photonUrl: photonUrl ?? this.photonUrl,
+      nominatimUrl: nominatimUrl ?? this.nominatimUrl,
     );
   }
 
@@ -178,6 +222,14 @@ class HudSettings {
         'tts': ttsEnabled,
         'earcons': earconsEnabled,
         'mount': mountTransform.name,
+        'routing': routingProvider.name,
+        'valhallaUrl': valhallaUrl,
+        'graphhopperUrl': graphhopperUrl,
+        'commercialKey': commercialKey,
+        'connectivity': connectivityMode.name,
+        'geocoding': geocodingProvider.name,
+        'photonUrl': photonUrl,
+        'nominatimUrl': nominatimUrl,
       };
 
   static HudSettings fromJson(Map<String, Object?> json) {
@@ -203,6 +255,14 @@ class HudSettings {
       ttsEnabled: json['tts'] != false,
       earconsEnabled: json['earcons'] != false,
       mountTransform: enumFrom(MountTransform.values, json['mount'], MountTransform.direct),
+      routingProvider: enumFrom(RoutingProviderId.values, json['routing'], RoutingProviderId.offlineReplay),
+      valhallaUrl: json['valhallaUrl'] as String? ?? '',
+      graphhopperUrl: json['graphhopperUrl'] as String? ?? '',
+      commercialKey: json['commercialKey'] as String? ?? '',
+      connectivityMode: enumFrom(ConnectivityMode.values, json['connectivity'], ConnectivityMode.auto),
+      geocodingProvider: enumFrom(GeocodingProviderId.values, json['geocoding'], GeocodingProviderId.offlineCoordinate),
+      photonUrl: json['photonUrl'] as String? ?? '',
+      nominatimUrl: json['nominatimUrl'] as String? ?? '',
     );
   }
 

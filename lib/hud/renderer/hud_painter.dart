@@ -27,6 +27,7 @@ class HudPainter extends CustomPainter {
     required this.now,
     required this.brightnessIndicator,
     this.fontFamily,
+    this.drawVectorStrip = true,
   });
 
   /// Optional explicit font family. Null in production (system default);
@@ -44,6 +45,21 @@ class HudPainter extends CustomPainter {
   /// 0..1 while the blind brightness swipe is active (drawn as a slim bar);
   /// null hides it.
   final double? brightnessIndicator;
+
+  /// Patch Batch 1: when a PMTiles pack covers the position the HUD swaps the
+  /// painted vector strip for the MapLibre panel at the exact same rect; the
+  /// painter then skips drawing it (no double overdraw). Default true keeps
+  /// the Eco vector-only strip fallback for missing packs.
+  final bool drawVectorStrip;
+
+  /// Single source of truth for the map strip geometry, shared by the painted
+  /// Eco strip and the MapLibre panel overlay.
+  static Rect vectorStripRect(Rect hud) => Rect.fromLTWH(
+        hud.left + hud.width * 0.38,
+        hud.bottom - hud.height * 0.34,
+        hud.width * 0.58,
+        hud.height * 0.30,
+      );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -73,7 +89,7 @@ class HudPainter extends CustomPainter {
       _drawGradeElevation(canvas, hud);
     }
     if (density == LayoutDensity.full) {
-      _drawMapStrip(canvas, hud);
+      if (drawVectorStrip) _drawMapStrip(canvas, hud);
       _drawPoiChip(canvas, hud);
     }
     if (state.tunnelMode) {
@@ -377,12 +393,7 @@ class HudPainter extends CustomPainter {
   void _drawMapStrip(Canvas canvas, Rect hud) {
     // Compact vector strip: current position at bottom-center, road ahead
     // drawn as a solid casing + fill polyline. No raster, no 3D.
-    final Rect strip = Rect.fromLTWH(
-      hud.left + hud.width * 0.38,
-      hud.bottom - hud.height * 0.34,
-      hud.width * 0.58,
-      hud.height * 0.30,
-    );
+    final Rect strip = vectorStripRect(hud);
     canvas.drawRect(strip, Paint()..color = tokens.background);
     canvas.drawRect(
       strip,

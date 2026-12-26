@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="660" viewBox="0 0 1380 660" font-family="Roboto, 'DejaVu Sans Mono', monospace">
+  <!-- Dest-First Batch 2 — Route Preview & Confirm mockups (night #000000
+       tokens). Panels mirror lib/hud/dest/route_preview.dart: loading state,
+       Eco summary fallback card, actionable failure card. -->
+  <rect width="1380" height="660" fill="#05070B"/>
+  <text x="20" y="30" fill="#8494A7" font-size="15" letter-spacing="2">ROUTE PREVIEW &amp; CONFIRM — LOADING · ECO FALLBACK · FAILURE</text>
+
+  <!-- ============ Panel A: corridor loading ============ -->
+  <g transform="translate(20,48)">
+    <rect width="420" height="560" fill="#000000" stroke="#1C222C"/>
+    <g transform="translate(210,240)">
+      <circle r="13" fill="none" stroke="#1C222C" stroke-width="2"/>
+      <path d="M 0 -13 A 13 13 0 0 1 13 0" fill="none" stroke="#00E676" stroke-width="2"/>
+    </g>
+    <text x="146" y="292" fill="#E2E8F0" font-size="11" font-weight="700" letter-spacing="2">LOADING CORRIDOR</text>
+    <text x="96" y="312" fill="#8494A7" font-size="9">MODE: AUTO · ONLINE CORRIDOR (ONE-SHOT)</text>
+    <text x="104" y="328" fill="#8494A7" font-size="8">route · map · maxspeed · hazards · POIs</text>
+    <text x="60" y="590" fill="#8494A7" font-size="11">Loading runs only after destination confirm</text>
+  </g>
+
+  <!-- ============ Panel B: Eco summary preview card ============ -->
+  <g transform="translate(480,48)">
+    <rect width="420" height="560" fill="#000000" stroke="#1C222C"/>
+    <text x="16" y="30" fill="#E2E8F0" font-size="11" font-weight="700" letter-spacing="1">ROUTE PREVIEW — A9 NORTH</text>
+    <g transform="translate(330,14)">
+      <rect width="76" height="18" fill="#000000" stroke="#00E676"/>
+      <text x="7" y="12" fill="#00E676" font-size="8" font-weight="700" letter-spacing="1">ECO STRIP</text>
+    </g>
+    <!-- eco polyline: casing + fill on pure black -->
+    <g transform="translate(16,44)">
+      <rect width="388" height="240" fill="#000000" stroke="#1C222C"/>
+      <path d="M 24 200 C 90 190 120 150 170 140 S 260 90 300 70 L 356 44"
+            fill="none" stroke="#1C222C" stroke-width="9" stroke-linecap="round"/>
+      <path d="M 24 200 C 90 190 120 150 170 140 S 260 90 300 70 L 356 44"
+            fill="none" stroke="#2A3140" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="24" cy="200" r="5" fill="#00E676"/>
+      <circle cx="356" cy="44" r="5" fill="#00E676"/>
+      <text x="250" y="228" fill="#8494A7" font-size="8">no pack covers region → painted eco strip</text>
+    </g>
+    <!-- info rows -->
+    <g font-size="8" letter-spacing="1">
+      <text x="16" y="308" fill="#5B6577">DISTANCE</text>
+      <text x="110" y="308" fill="#5B6577">DURATION</text>
+      <text x="204" y="308" fill="#5B6577">ETA</text>
+      <text x="290" y="308" fill="#5B6577">ROUTING</text>
+    </g>
+    <g font-size="10" font-weight="700">
+      <text x="16" y="324" fill="#E8ECF2">128.4 km</text>
+      <text x="110" y="324" fill="#E8ECF2">1h 36m</text>
+      <text x="204" y="324" fill="#E8ECF2">14:22</text>
+      <text x="290" y="324" fill="#E8ECF2">Offline replay</text>
+    </g>
+    <g font-size="8" letter-spacing="1">
+      <text x="16" y="344" fill="#5B6577">MODE</text>
+      <text x="110" y="344" fill="#5B6577">PACK</text>
+    </g>
+    <g font-size="10" font-weight="700">
+      <text x="16" y="360" fill="#E8ECF2">AUTO</text>
+      <text x="110" y="360" fill="#E8ECF2">NONE — ECO</text>
+    </g>
+    <!-- buttons -->
+    <rect x="16" y="506" width="90" height="34" fill="#000000" stroke="#1C222C"/>
+    <text x="46" y="527" fill="#8494A7" font-size="10">BACK</text>
+    <rect x="116" y="506" width="288" height="34" fill="#00E676"/>
+    <text x="222" y="527" fill="#000000" font-size="11" font-weight="700" letter-spacing="1">START HUD</text>
+    <text x="0" y="590" fill="#8494A7" font-size="11">Eco fallback: solid casing + fill, zero tiles</text>
+  </g>
+
+  <!-- ============ Panel C: actionable failure ============ -->
+  <g transform="translate(940,48)">
+    <rect width="420" height="560" fill="#000000" stroke="#1C222C"/>
+    <text x="128" y="200" fill="#FFC400" font-size="12" font-weight="700" letter-spacing="2">ROUTE NOT LOADED</text>
+    <text x="70" y="226" fill="#8494A7" font-size="9">OFFLINE ONLY selected but no pack covers</text>
+    <text x="96" y="240" fill="#8494A7" font-size="9">this region — install one under PACKS,</text>
+    <text x="110" y="254" fill="#8494A7" font-size="9">or switch to AUTO / ONLINE.</text>
+    <rect x="120" y="286" width="80" height="32" fill="#00E676"/>
+    <text x="140" y="306" fill="#000000" font-size="10" font-weight="700">RETRY</text>
+    <rect x="212" y="286" width="80" height="32" fill="#000000" stroke="#1C222C"/>
+    <text x="240" y="306" fill="#8494A7" font-size="10">BACK</text>
+    <text x="0" y="590" fill="#8494A7" font-size="11">Failures are actionable: retry or back, never a dead end</text>
+  </g>
+</svg>

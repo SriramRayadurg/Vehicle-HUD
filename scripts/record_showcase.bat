@@ -22,7 +22,9 @@ echo ==^> [1/4] headless frame capture (docs\frames)
 if exist docs\frames rmdir /s /q docs\frames
 mkdir docs\frames
 set SHOWCASE_CAPTURE=1
-flutter test test\showcase_capture_test.dart
+REM `call` is REQUIRED: flutter is itself a .bat shim; without `call`, control
+REM transfers to flutter.bat and never returns to this script.
+call flutter test test\showcase_capture_test.dart
 if not exist docs\frames\frame_0359.png (echo ERROR: capture incomplete & exit /b 1)
 
 echo ==^> [2/4] docs\showcase.mp4 (H.264 yuv420p)
