@@ -1,0 +1,69 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android APK + AAB (root installers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.x'
+          channel: stable
+      - name: Generate platform shells
+        run: flutter create . --platforms=android --org com.example.windshieldhud
+      - name: Merge platform reference (manifest + Kotlin bridges)
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/example/windshieldhud
+          cp platform/android/HudPlugin.kt platform/android/HudForegroundService.kt \
+             android/app/src/main/kotlin/com/example/windshieldhud/
+          # Manifest merge is manual per shell regeneration (reference in
+          # platform/android/AndroidManifest.reference.xml). CI keeps the
+          # generated manifest; the reference is the source of truth for review.
+      - name: Build
+        run: |
+          flutter pub get
+          flutter build apk --release
+          flutter build appbundle --release
+      - name: Copy installers to project root
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk WindshieldHUD-release.apk
+          cp build/app/outputs/bundle/release/app-release.aab WindshieldHUD-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-installers
+          path: |
+            WindshieldHUD-release.apk
+            WindshieldHUD-release.aab
+
+  ios:
+    name: iOS IPA (root installer)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.x'
+          channel: stable
+      - name: Generate platform shells
+        run: flutter create . --platforms=ios --org com.example.windshieldhud
+      - name: Copy platform reference
+        run: |
+          mkdir -p ios/Runner/HudPlatform
+          cp platform/ios/HudPlugin.swift ios/Runner/HudPlatform/
+          # Info.plist merge + AppDelegate registration per platform/ios/README.md.
+      - name: Build IPA to root
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: bash scripts/build_ios.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-installer
+          path: WindshieldHUD-release.ipa

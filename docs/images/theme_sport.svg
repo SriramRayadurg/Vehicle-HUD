@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330">
+  <rect width="1280" height="330" fill="#05070a"/>
+  <text x="24" y="34" fill="#e0e0e0" font-family="monospace" font-size="18" letter-spacing="3">SPORT THEME — DAY / NIGHT-MIRROR / AMBER NV / COLORBLIND (AMBER-CYAN)</text>
+
+  <!-- Panel 1: Day -->
+  <g transform="translate(24,56)">
+    <rect width="290" height="220" rx="10" fill="#0a0c10" stroke="#2a3140"/>
+    <text x="20" y="30" fill="#9aa7b8" font-family="monospace" font-size="11" letter-spacing="2">DAY · HIGH CONTRAST</text>
+    <text x="86" y="130" fill="#ffffff" font-family="monospace" font-size="64" font-weight="700">112</text>
+    <text x="86" y="152" fill="#b8c2d0" font-family="monospace" font-size="13">km/h</text>
+    <path d="M210 60 h30 v-14 l18 22 -18 22 v-14 h-30 z" fill="#00e676"/>
+    <text x="196" y="118" fill="#ffffff" font-family="monospace" font-size="14">400 m</text>
+    <circle cx="238" cy="170" r="24" fill="none" stroke="#ff1744" stroke-width="4"/>
+    <text x="238" y="177" fill="#ffffff" font-family="monospace" font-size="18" text-anchor="middle">100</text>
+    <circle cx="24" cy="200" r="5" fill="#ffc400"/>
+    <text x="38" y="205" fill="#ffc400" font-family="monospace" font-size="12">SPEED BUMP 350 m</text>
+  </g>
+
+  <!-- Panel 2: Night / Mirror (pure OLED black) -->
+  <g transform="translate(338,56)">
+    <rect width="290" height="220" rx="10" fill="#000000" stroke="#1c222c"/>
+    <text x="20" y="30" fill="#8494a7" font-family="monospace" font-size="11" letter-spacing="2">NIGHT / MIRROR · #000000 OLED</text>
+    <text x="86" y="130" fill="#ffffff" font-family="monospace" font-size="64" font-weight="700">112</text>
+    <text x="86" y="152" fill="#aeb8c6" font-family="monospace" font-size="13">km/h</text>
+    <path d="M210 60 h30 v-14 l18 22 -18 22 v-14 h-30 z" fill="#00e676"/>
+    <text x="196" y="118" fill="#ffffff" font-family="monospace" font-size="14">400 m</text>
+    <circle cx="238" cy="170" r="24" fill="none" stroke="#ff1744" stroke-width="4"/>
+    <text x="238" y="177" fill="#ffffff" font-family="monospace" font-size="18" text-anchor="middle">100</text>
+    <text x="20" y="208" fill="#39404e" font-family="monospace" font-size="10">pixel-off background · anti-ghost tracking 1.2x</text>
+  </g>
+
+  <!-- Panel 3: Amber night vision -->
+  <g transform="translate(652,56)">
+    <rect width="290" height="220" rx="10" fill="#000000" stroke="#1c222c"/>
+    <text x="20" y="30" fill="#b26a00" font-family="monospace" font-size="11" letter-spacing="2">AMBER NIGHT VISION</text>
+    <text x="86" y="130" fill="#ffc400" font-family="monospace" font-size="64" font-weight="700">112</text>
+    <text x="86" y="152" fill="#b26a00" font-family="monospace" font-size="13">km/h</text>
+    <path d="M210 60 h30 v-14 l18 22 -18 22 v-14 h-30 z" fill="#ffc400"/>
+    <text x="196" y="118" fill="#ffc400" font-family="monospace" font-size="14">400 m</text>
+    <circle cx="238" cy="170" r="24" fill="none" stroke="#b26a00" stroke-width="4"/>
+    <text x="238" y="177" fill="#ffc400" font-family="monospace" font-size="18" text-anchor="middle">100</text>
+    <text x="20" y="208" fill="#5c3600" font-family="monospace" font-size="10">deep amber mono · peak luminance dial-down</text>
+  </g>
+
+  <!-- Panel 4: Colorblind amber/cyan -->
+  <g transform="translate(966,56)">
+    <rect width="290" height="220" rx="10" fill="#000000" stroke="#1c222c"/>
+    <text x="20" y="30" fill="#9aa7b8" font-family="monospace" font-size="11" letter-spacing="2">COLORBLIND SAFE · AMBER / CYAN</text>
+    <text x="86" y="130" fill="#ffffff" font-family="monospace" font-size="64" font-weight="700">112</text>
+    <text x="86" y="152" fill="#b8c2d0" font-family="monospace" font-size="13">km/h</text>
+    <path d="M210 60 h30 v-14 l18 22 -18 22 v-14 h-30 z" fill="#00e5ff"/>
+    <text x="196" y="118" fill="#ffffff" font-family="monospace" font-size="14">400 m</text>
+    <circle cx="238" cy="170" r="24" fill="none" stroke="#ffb300" stroke-width="4"/>
+    <text x="238" y="177" fill="#ffffff" font-family="monospace" font-size="18" text-anchor="middle">100</text>
+    <circle cx="24" cy="200" r="5" fill="#00e5ff"/>
+    <text x="38" y="205" fill="#00e5ff" font-family="monospace" font-size="12">ROADBLOCK 700 m</text>
+  </g>
+</svg>

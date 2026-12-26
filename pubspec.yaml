@@ -1,0 +1,36 @@
+name: windshield_hud
+description: >-
+  Ultra-low-battery cross-platform Windshield Head-Up Display for long-distance
+  highway and intercity driving. Android 10+ (API 29+) and iOS 15+.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+# BATCH 1 STACK DECISION: zero third-party runtime dependencies on purpose.
+# Every candidate dependency is weighed in docs/ARCHITECTURE.md ("Dependency
+# Budget"). Location, thermal state, frame-rate caps and deep links go through
+# thin platform channels (lib/platform/) instead of heavyweight plugins, which
+# keeps the release binary small, removes per-fix plugin overhead and avoids
+# license/quotas until a map/speed-limit provider is chosen (Batch 3).
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  vector_math: ^2.1.4
+
+flutter:
+  uses-material-design: true
+  # Assets are added in later batches (theme tokens, earcons, offline pack
+  # index). Nothing is bundled yet, keeping cold start and binary minimal.
+  # The Roboto TTF (Apache-2.0) is a dev-only asset used by the Batch 5
+  # headless showcase capture harness so widget-test frames render real
+  # glyphs instead of the box-glyph test font.
+  assets:
+    - assets/fonts/Roboto-Regular.ttf

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+  <rect width="1280" height="360" fill="#05070a"/>
+  <text x="24" y="34" fill="#e0e0e0" font-family="monospace" font-size="18" letter-spacing="3">HAZARD &amp; CORRIDOR STATES — SPEED BUMP · ROADBLOCK · SHARP CURVE · TOLL PLAZA</text>
+
+  <!-- Speed bump -->
+  <g transform="translate(24,56)">
+    <rect width="290" height="250" rx="10" fill="#000000" stroke="#2a3140"/>
+    <text x="20" y="30" fill="#9aa7b8" font-family="monospace" font-size="11" letter-spacing="2">SPEED BUMP · WARNING</text>
+    <path d="M60 150 q40 -34 80 0 q40 34 80 0" stroke="#ffb300" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="70" cy="200" r="6" fill="#ffb300"/>
+    <text x="86" y="206" fill="#ffb300" font-family="monospace" font-size="14">SPEED BUMP · 350 m</text>
+    <text x="20" y="236" fill="#616161" font-family="monospace" font-size="10">Lead: 5 s of travel, min 150 m · earcon: hazard</text>
+  </g>
+
+  <!-- Roadblock -->
+  <g transform="translate(338,56)">
+    <rect width="290" height="250" rx="10" fill="#000000" stroke="#2a3140"/>
+    <text x="20" y="30" fill="#9aa7b8" font-family="monospace" font-size="11" letter-spacing="2">ROADBLOCK · CRITICAL</text>
+    <rect x="70" y="120" width="150" height="16" fill="#ff1744"/>
+    <rect x="70" y="144" width="150" height="16" fill="#ffffff"/>
+    <circle cx="70" cy="200" r="6" fill="#ff1744"/>
+    <text x="86" y="206" fill="#ff1744" font-family="monospace" font-size="14">ROADBLOCK · 700 m</text>
+    <text x="20" y="236" fill="#616161" font-family="monospace" font-size="10">Lead: 8 s of travel, min 250 m · earcon: hazard</text>
+  </g>
+
+  <!-- Sharp curve -->
+  <g transform="translate(652,56)">
+    <rect width="290" height="250" rx="10" fill="#000000" stroke="#2a3140"/>
+    <text x="20" y="30" fill="#9aa7b8" font-family="monospace" font-size="11" letter-spacing="2">SHARP CURVE · CRITICAL + 60 FPS BURST</text>
+    <path d="M70 190 q0 -70 70 -70 q50 0 60 -40" stroke="#3d4657" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M186 74 l14 10 -16 8 z" fill="#ff1744"/>
+    <circle cx="70" cy="216" r="6" fill="#ff1744"/>
+    <text x="86" y="222" fill="#ff1744" font-family="monospace" font-size="13">SHARP CURVE · 800 m</text>
+    <text x="20" y="244" fill="#616161" font-family="monospace" font-size="9">Heading delta &gt; 15°/s + charging => burst 60 FPS</text>
+  </g>
+
+  <!-- Toll plaza -->
+  <g transform="translate(966,56)">
+    <rect width="290" height="250" rx="10" fill="#000000" stroke="#2a3140"/>
+    <text x="20" y="30" fill="#9aa7b8" font-family="monospace" font-size="11" letter-spacing="2">TOLL PLAZA · INFO</text>
+    <rect x="60" y="120" width="14" height="70" fill="#40c4ff"/>
+    <rect x="216" y="120" width="14" height="70" fill="#40c4ff"/>
+    <rect x="60" y="112" width="170" height="10" fill="#40c4ff"/>
+    <circle cx="70" cy="216" r="6" fill="#40c4ff"/>
+    <text x="86" y="222" fill="#40c4ff" font-family="monospace" font-size="14">TOLL · 1.2 km</text>
+    <text x="20" y="244" fill="#616161" font-family="monospace" font-size="10">Lead: 10 s of travel, min 400 m · earcon: corridor</text>
+  </g>
+</svg>

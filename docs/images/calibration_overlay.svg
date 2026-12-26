@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330">
+  <rect width="960" height="330" fill="#05070a"/>
+  <text x="24" y="34" fill="#e0e0e0" font-family="monospace" font-size="16" letter-spacing="3">MOUNT CALIBRATION — CORNER DRAG · X/Y OFFSET · TOUCH LOCK · MIRROR / 180° FLIP</text>
+  <g transform="translate(24,56)">
+    <rect width="440" height="250" rx="10" fill="#000000" stroke="#2a3140"/>
+    <!-- phone outline -->
+    <rect x="20" y="20" width="400" height="210" rx="8" fill="none" stroke="#39404e" stroke-width="2" stroke-dasharray="6 6"/>
+    <!-- HUD region (calibrated subset) -->
+    <rect x="60" y="46" width="320" height="160" rx="8" fill="#0a0c10" stroke="#00e676" stroke-width="2"/>
+    <!-- corner handles -->
+    <circle cx="60" cy="46" r="7" fill="#00e676"/>
+    <circle cx="380" cy="46" r="7" fill="#00e676"/>
+    <circle cx="60" cy="206" r="7" fill="#00e676"/>
+    <circle cx="380" cy="206" r="7" fill="#00e676"/>
+    <!-- offset arrows -->
+    <path d="M220 126 h40 m-10 -8 l10 8 -10 8" stroke="#40c4ff" stroke-width="3" fill="none"/>
+    <text x="120" y="120" fill="#9aa7b8" font-family="monospace" font-size="11">drag corners to fit the windshield projection area</text>
+    <text x="120" y="240" fill="#616161" font-family="monospace" font-size="10">X/Y offset nudge · min span 40% · offsets clamped ±25%</text>
+  </g>
+  <g transform="translate(488,56)">
+    <rect width="448" height="250" rx="10" fill="#000000" stroke="#2a3140"/>
+    <text x="20" y="30" fill="#9aa7b8" font-family="monospace" font-size="11" letter-spacing="2">TRANSFORMS &amp; LOCKS</text>
+    <!-- mirror panel -->
+    <g transform="translate(20,48)">
+      <rect width="196" height="120" rx="6" fill="#000000" stroke="#1c222c"/>
+      <text x="98" y="66" fill="#ffffff" font-family="monospace" font-size="30" font-weight="700" text-anchor="middle">112</text>
+      <text x="98" y="90" fill="#616161" font-family="monospace" font-size="9" text-anchor="middle">MIRROR (REFLECTED)</text>
+    </g>
+    <!-- flip panel -->
+    <g transform="translate(232,48)">
+      <rect width="196" height="120" rx="6" fill="#000000" stroke="#1c222c"/>
+      <g transform="translate(98,60) rotate(180)">
+        <text x="0" y="6" fill="#ffffff" font-family="monospace" font-size="30" font-weight="700" text-anchor="middle">112</text>
+      </g>
+      <text x="98" y="112" fill="#616161" font-family="monospace" font-size="9" text-anchor="middle">180° FLIP (INVERTED MOUNT)</text>
+    </g>
+    <text x="20" y="196" fill="#9aa7b8" font-family="monospace" font-size="11">TOUCH LOCK: double-tap anywhere → gestures off,</text>
+    <text x="20" y="214" fill="#9aa7b8" font-family="monospace" font-size="11">accidental taps cannot resize/mis-calibrate the HUD.</text>
+    <text x="20" y="238" fill="#616161" font-family="monospace" font-size="10">Blind brightness: full-screen vertical swipe (up = brighter).</text>
+  </g>
+</svg>

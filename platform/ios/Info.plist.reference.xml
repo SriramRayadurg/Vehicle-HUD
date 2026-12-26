@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+ "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Batch 4 — Info.plist reference additions for Windshield HUD (iOS 15+).
+  Merge into ios/Runner/Info.plist after `flutter create .`.
+-->
+<plist version="1.0">
+<dict>
+    <!-- Location: while-in-use + background for multi-hour drives. -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Windshield HUD uses your location for speed, navigation cues and hazard alerts while driving.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Keeps GPS fixes alive through tunnels and screen lock during long drives.</string>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>location</string>
+        <string>audio</string>
+        <string>bluetooth-central</string>
+    </array>
+
+    <!-- HUD is a full-screen landscape experience on a dash/windshield mount. -->
+    <key>UIRequiresFullScreen</key>
+    <true/>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    </array>
+
+    <!-- Driving Focus / Shortcuts: expose Mirror Mode as an App Shortcut so
+         iOS Shortcuts automations ("When I connect to CarPlay / arrive at
+         office") can launch it. Requires an Intents definition file
+         (AddIntentsExtension target) — see platform/ios/README.md. -->
+    <key>NSUserActivityTypes</key>
+    <array>
+        <string>INIntentLaunchMirrorMode</string>
+    </array>
+
+    <!-- No third-party ads/tracking: keep the declaration minimal. -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+
+    <!-- True-tone not used (custom tokens); keep display P3 for theme colors. -->
+    <key>UIUserInterfaceStyle</key>
+    <string>Automatic</string>
+</dict>
+</plist>

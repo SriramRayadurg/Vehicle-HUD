@@ -1,0 +1,41 @@
+# --- Flutter/Dart ---
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+doc/api/
+
+# --- Platform build outputs (root installers are produced by CI/scripts in
+# Batch 4 and copied to the project root; nested outputs are disposable) ---
+android/.gradle/
+android/app/build/
+android/key.properties
+ios/Pods/
+ios/.symcache/
+ios/Flutter/Flutter.xcconfig
+ DerivedData/
+*.iml
+
+# --- Tooling / OS scratch ---
+.idea/
+.vscode/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# --- Large local binaries in root (Batch 4 release artifacts) ---
+# Ignored by default so the repo stays light; flip to tracking intentionally
+# via Git LFS when a signed release is meant to live in-tree.
+/WindshieldHUD-release.apk
+/WindshieldHUD-release.aab
+/WindshieldHUD-release.ipa
+docs/showcase.gif
+docs/showcase.mp4
+docs/images/*.png
+
+# --- Showcase capture intermediates (Batch 5) ---
+palette.png
+docs/frames/
+scripts/*.log
