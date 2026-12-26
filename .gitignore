@@ -14,7 +14,7 @@ android/key.properties
 ios/Pods/
 ios/.symcache/
 ios/Flutter/Flutter.xcconfig
- DerivedData/
+DerivedData/
 *.iml
 
 # --- Tooling / OS scratch ---
@@ -25,12 +25,11 @@ ios/Flutter/Flutter.xcconfig
 .DS_Store
 Thumbs.db
 
-# --- Large local binaries in root (Batch 4 release artifacts) ---
-# Ignored by default so the repo stays light; flip to tracking intentionally
-# via Git LFS when a signed release is meant to live in-tree.
-/WindshieldHUD-release.apk
-/WindshieldHUD-release.aab
-/WindshieldHUD-release.ipa
+# --- Large local binaries & release artifacts ---
+# Ignored by default so the repo stays light; upload compiled builds to GitHub Releases.
+*.apk
+*.aab
+*.ipa
 docs/showcase.gif
 docs/showcase.mp4
 docs/images/*.png
